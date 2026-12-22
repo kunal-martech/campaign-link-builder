@@ -54,9 +54,9 @@ No install needed beyond Node.js.
 
 ```sh
 node cli.js build sample.csv -o tagged.csv
-node cli.js build sample.csv --separator _ --convention my-convention.json
-node cli.js audit urls.txt -o audit.csv
-cat urls.txt | node cli.js audit -
+node cli.js build sample.csv --separator _ --convention convention.example.json
+node cli.js audit urls.example.txt -o audit.csv
+cat urls.example.txt | node cli.js audit -
 node cli.js --help
 ```
 
@@ -70,7 +70,7 @@ A one-line summary is printed to stderr. Exit code is `0` when no row has errors
 npm test
 ```
 
-58 tests using Node's built-in test runner (no dependencies), covering parsing, normalising, building, channel prediction, auditing, CSV export and the CLI.
+60 tests using Node's built-in test runner (no dependencies), covering parsing, normalising, building, channel prediction, auditing, CSV export and the CLI.
 
 Measured on an Apple M1 with Node 25.9 (five runs each): parsing, building and exporting 10,000 rows took 64–95 ms; auditing 10,000 URLs took 41–121 ms (the slowest was the first, cold run).
 

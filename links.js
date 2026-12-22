@@ -240,7 +240,7 @@
   const SEARCH_SITES = new Set(['google', 'bing', 'yahoo', 'duckduckgo', 'baidu', 'yandex', 'ecosia']);
   const SOCIAL_SITES = new Set([
     'facebook', 'instagram', 'linkedin', 'twitter', 'x', 't.co', 'pinterest', 'reddit',
-    'tiktok', 'snapchat', 'threads', 'fb', 'ig', 'lnkd.in'
+    'tiktok', 'snapchat', 'threads', 'fb', 'ig', 'lnkd.in', 'x.com', 'fb.com', 'fb.me'
   ]);
   const VIDEO_SITES = new Set(['youtube', 'vimeo', 'twitch']);
   const PAID_MEDIUM = /^(.*cp.*|ppc|retargeting|paid.*)$/;
@@ -253,10 +253,21 @@
   const EMAIL_LIKE = /e[-_ ]?mail|newsletter/;
 
   /** "facebook" and "m.facebook.com" both match the facebook entry. */
+  // Match a source against a site list: the exact value, or a host whose site name
+  // (the label before the public suffix, e.g. "facebook" in m.facebook.com or google.co.in)
+  // is on the list. Short names (x, fb, ig) only match exactly or as a listed host such as x.com,
+  // so x.org or ig.example.com are not mistaken for social sites.
   function siteMatch(source, set) {
     if (!source) return false;
     if (set.has(source)) return true;
-    return source.split('.').some((part) => set.has(part));
+    const host = source.replace(/^(www|m|l|lm|mobile)\./, '');
+    if (set.has(host)) return true;
+    const labels = host.split('.').filter(Boolean);
+    if (labels.length < 2) return false;
+    let i = labels.length - 2;
+    if (labels.length >= 3 && /^(co|com|org|net|ac|gov|edu)$/.test(labels[i])) i--;
+    const name = labels[i];
+    return name.length >= 4 && set.has(name);
   }
 
   /**
@@ -268,7 +279,7 @@
     const s = lc(source);
     const m = lc(medium);
     if (!s && !m) return 'Unassigned';
-    if (s === '(direct)' && (!m || m === '(none)' || m === '(not set)')) return 'Direct';
+    if (s === '(direct)' && (m === '(none)' || m === '(not set)')) return 'Direct';
     const search = siteMatch(s, SEARCH_SITES);
     const social = siteMatch(s, SOCIAL_SITES);
     const video = siteMatch(s, VIDEO_SITES);

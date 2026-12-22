@@ -1,0 +1,5 @@
+{
+  "separator": "-",
+  "sources": ["google", "bing", "facebook", "instagram", "linkedin", "newsletter"],
+  "mediums": ["cpc", "paid_social", "social", "email", "referral"]
+}

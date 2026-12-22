@@ -406,3 +406,16 @@ test('build rows with errors have no link and no channel', () => {
   assert.equal(r.url, null);
   assert.equal(r.channel, '');
 });
+
+test('site lists match whole site names, not any part of a host', () => {
+  assert.equal(L.classifyChannel('x.org', 'referral'), 'Referral');
+  assert.equal(L.classifyChannel('ig.example.com', 'referral'), 'Referral');
+  assert.equal(L.classifyChannel('x.com', 'referral'), 'Organic Social');
+  assert.equal(L.classifyChannel('m.facebook.com', 'referral'), 'Organic Social');
+  assert.equal(L.classifyChannel('google.co.in', 'organic'), 'Organic Search');
+});
+
+test('Direct needs medium (none) or (not set)', () => {
+  assert.equal(L.classifyChannel('(direct)', '(none)'), 'Direct');
+  assert.notEqual(L.classifyChannel('(direct)', ''), 'Direct');
+});
