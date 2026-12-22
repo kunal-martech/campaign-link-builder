@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Build and check UTM-tagged campaign links in bulk, with a naming convention your whole team follows. Runs in your browser; nothing is uploaded.">
+<title>Campaign Link Builder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M13 19l6-6M12 15l-2 2a3.5 3.5 0 005 5l2-2M20 17l2-2a3.5 3.5 0 00-5-5l-2 2' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="links.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <h1>Campaign Link Builder</h1>
+  <p class="tagline">Build and check UTM-tagged campaign links in bulk, with a naming convention your whole team follows.</p>
+  <p class="privacy"><strong>Runs entirely in your browser. Nothing you paste is uploaded.</strong></p>
+</header>
+
+<main id="main">
+  <noscript><p class="notice">This tool needs JavaScript. Nothing is sent anywhere.</p></noscript>
+  <p id="load-error" class="notice error-box" role="alert" hidden>The link logic failed to load (links.js). Reload the page, or check that links.js sits next to index.html.</p>
+
+  <details class="card" id="convention">
+    <summary>Naming convention</summary>
+    <form id="convention-form" autocomplete="off">
+      <p class="hint">Applied to every link you build. Saved in this browser only (your pasted data is never stored).</p>
+      <fieldset>
+        <legend>Word separator</legend>
+        <label class="inline"><input type="radio" name="separator" value="-"> Hyphen (spring-sale)</label>
+        <label class="inline"><input type="radio" name="separator" value="_"> Underscore (spring_sale)</label>
+      </fieldset>
+      <p><label class="inline"><input type="checkbox" id="conv-lowercase"> Force lowercase</label></p>
+      <div class="grid2">
+        <div>
+          <label for="conv-sources">Allowed sources</label>
+          <textarea id="conv-sources" rows="6" spellcheck="false" aria-describedby="conv-list-hint"></textarea>
+        </div>
+        <div>
+          <label for="conv-mediums">Allowed mediums</label>
+          <textarea id="conv-mediums" rows="6" spellcheck="false" aria-describedby="conv-list-hint"></textarea>
+        </div>
+      </div>
+      <p id="conv-list-hint" class="hint">One per line, or separated by commas.</p>
+      <p>
+        <label for="conv-enforce">Values not on the lists</label>
+        <select id="conv-enforce">
+          <option value="warn">Show a warning</option>
+          <option value="error">Treat as an error</option>
+          <option value="off">Ignore</option>
+        </select>
+      </p>
+      <div class="actions">
+        <button type="submit" class="btn primary">Save convention</button>
+        <button type="button" id="conv-reset" class="btn">Reset to defaults</button>
+      </div>
+      <p id="conv-status" class="status" role="status"></p>
+    </form>
+  </details>
+
+  <div class="tabs" role="tablist" aria-label="Tool mode">
+    <button type="button" role="tab" id="tab-build" class="tab" aria-selected="true" aria-controls="panel-build">Build links</button>
+    <button type="button" role="tab" id="tab-audit" class="tab" aria-selected="false" aria-controls="panel-audit" tabindex="-1">Audit links</button>
+  </div>
+
+  <section id="panel-build" class="card panel" role="tabpanel" aria-labelledby="tab-build">
+    <h2>Build links</h2>
+    <p class="hint">Paste rows from a spreadsheet or CSV. Columns: url, source, medium, campaign, term, content. A header row is optional.</p>
+    <label for="build-input">Rows to tag</label>
+    <textarea id="build-input" rows="8" spellcheck="false" placeholder="url, source, medium, campaign"></textarea>
+    <div class="actions">
+      <button type="button" id="build-go" class="btn primary">Build links</button>
+      <button type="button" id="build-sample" class="btn">Load sample</button>
+      <label for="build-file" class="file-label">Or open a CSV file</label>
+      <input type="file" id="build-file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+    </div>
+    <p id="build-msg" class="status" role="status"></p>
+    <div id="build-out" hidden>
+      <h3>Results</h3>
+      <p id="build-summary" class="summary" aria-live="polite"></p>
+      <div id="build-list-issues"></div>
+      <p id="build-note" class="note" hidden></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Built links table, scrolls horizontally">
+        <table id="build-table">
+          <caption class="sr-only">Built campaign links</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Status</th><th scope="col">Tagged URL</th><th scope="col">Channel</th><th scope="col">Issues</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="actions"><button type="button" id="build-csv" class="btn">Download CSV</button></div>
+    </div>
+  </section>
+
+  <section id="panel-audit" class="card panel" role="tabpanel" aria-labelledby="tab-audit" hidden>
+    <h2>Audit links</h2>
+    <p class="hint">Paste links that are already live, one per line. We flag missing, messy or inconsistent tags.</p>
+    <label for="audit-input">Links to check</label>
+    <textarea id="audit-input" rows="8" spellcheck="false" placeholder="https://example.com/page?utm_source=..."></textarea>
+    <div class="actions">
+      <button type="button" id="audit-go" class="btn primary">Audit links</button>
+      <button type="button" id="audit-sample" class="btn">Load sample</button>
+    </div>
+    <p id="audit-msg" class="status" role="status"></p>
+    <div id="audit-out" hidden>
+      <h3>Results</h3>
+      <p id="audit-summary" class="summary" aria-live="polite"></p>
+      <div id="audit-list-issues"></div>
+      <p id="audit-note" class="note" hidden></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Audit results table, scrolls horizontally">
+        <table id="audit-table">
+          <caption class="sr-only">Audited links</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Status</th><th scope="col">URL</th><th scope="col">Channel</th><th scope="col">Issues</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="actions"><button type="button" id="audit-csv" class="btn">Download CSV</button></div>
+    </div>
+  </section>
+</main>
+
+<p id="copy-live" class="sr-only" role="status" aria-live="polite"></p>
+
+<footer class="site-footer">
+  <p>MIT licensed &middot; Built with AI coding assistance &middot; <a href="https://github.com/kunal-martech/campaign-link-builder">Source on GitHub</a></p>
+</footer>
+</body>
+</html>

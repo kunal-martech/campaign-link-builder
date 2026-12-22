@@ -1,0 +1,17 @@
+{
+  "name": "campaign-link-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build and audit GA4-friendly campaign (utm) links in the browser or from the command line. Zero dependencies.",
+  "license": "MIT",
+  "author": "Kunal Yadav",
+  "bin": {
+    "campaign-links": "cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
