@@ -4,6 +4,10 @@ Build and check UTM-tagged campaign links in bulk, with a naming convention your
 
 **Live demo:** https://kunal-martech.github.io/campaign-link-builder/
 
+![Campaign Link Builder showing sample results](docs/screenshot.png)
+
+*Sample data. Runs entirely in your browser.*
+
 ## The problem
 
 GA4 groups traffic into channels (Paid Search, Email, Paid Social and so on) using the `utm_source` and `utm_medium` on your links. Small inconsistencies cause real reporting problems:
